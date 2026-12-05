@@ -1,0 +1,112 @@
+import wfdb
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.signal import butter, iirnotch, firwin, lfilter, freqz, welch
+
+record = wfdb.rdrecord('100', pn_dir='mitdb', sampto = 21600)
+fs = record.fs
+signal = record.p_signal[:,0]
+time = np.arange(len(signal)) / fs
+drift = 0.3 * np.sin(2 * np.pi * 0.3 * time)
+hum = 0.1 * np.sin(2 * np.pi * 60 * time)
+rng = np.random.default_rng(0)
+random_noise = 0.02 * rng.standard_normal(len(signal))
+noisy = signal + drift + hum + random_noise
+
+b_hp, a_hp = butter(2, 0.5, btype='highpass', fs=fs)
+w, h = freqz(b_hp, a_hp, worN=4096, fs=fs)
+plt.figure()
+plt.plot(w, np.abs(h))
+plt.xlim(0, 5)
+plt.xlabel('Frequency (Hz)')
+plt.ylabel('Gain')
+plt.title('High-pass response')
+plt.grid(True)
+plt.show()
+# High Pass response: The gain at 0.3 Hz is 0.339 and the gain at 0.5 Hz is 0.707. This means that the high-pass filter will attenuate the baseline drift at 0.3 Hz by a factor of 0.339, while allowing the ECG signal at 0.5 Hz to pass through with minimal attenuation.
+
+after_hp = lfilter(b_hp, a_hp, noisy)
+plt.figure()
+plt.plot(time, noisy, label='Noisy')
+plt.plot(time, after_hp, label='After High-pass')
+plt.xlabel('Time (s)')
+plt.ylabel('Amplitude (mV)')
+plt.legend()
+plt.title('Noisy vs. After High-pass')
+plt.show()
+
+b_n, a_n = iirnotch(60, 30, fs=fs)
+w, h = freqz(b_n, a_n, worN=4096, fs=fs)
+plt.figure()
+plt.plot(w, np.abs(h))
+plt.xlim(40, 80)
+plt.xlabel('Frequency (Hz)')
+plt.ylabel('Gain')
+plt.title('Notch response')
+plt.grid(True)
+plt.show()
+
+after_notch = lfilter(b_n, a_n, after_hp)
+plt.figure()
+plt.plot(time, after_hp, label='After High-pass')
+plt.plot(time, after_notch, label='After Notch')
+plt.xlabel('Time (s)')
+plt.ylabel('Amplitude (mV)')
+plt.legend()
+plt.title('After High-pass vs. After Notch Filter')
+plt.xlim(10,11)
+plt.show()
+
+taps = firwin(61, 40, fs=fs)
+print(len(taps))
+print(taps.sum())
+
+plt.stem(taps)
+plt.xlabel('Tap Index')
+plt.ylabel('Amplitude')
+plt.title('FIR Filter Coefficients')
+plt.show()
+
+w, h = freqz(taps, 1.0, worN=4096, fs=fs)
+plt.figure()
+plt.plot(w, np.abs(h))
+plt.xlim(0, 100)
+plt.xlabel('Frequency (Hz)')
+plt.ylabel('Gain')
+plt.title('FIR response')
+plt.grid(True)
+plt.show()
+
+after_lp = lfilter(taps, 1.0, after_notch)
+plt.figure()
+plt.plot(time, after_notch, label='After Notch')
+plt.plot(time, after_lp, label='After Low-pass')
+plt.xlabel('Time (s)')
+plt.ylabel('Amplitude (mV)')
+plt.legend()
+plt.title('After Notch vs. After Low-pass Filter')
+plt.xlim(10,11)
+plt.show()
+
+delay = (len(taps) - 1) // 2
+plt.figure()
+plt.plot(time, noisy, label='Noisy')
+plt.plot(time[:-delay], after_lp[delay:], label='Filtered')
+plt.xlim(10, 13)
+plt.xlabel('Time (s)')
+plt.ylabel('Amplitude (mV)')
+plt.title('Before and after filtering')
+plt.legend()
+plt.show()
+
+f1, p1 = welch(noisy, fs=fs, nperseg=8 * fs)
+f2, p2 = welch(after_lp, fs=fs, nperseg=8 * fs)
+plt.figure()
+plt.semilogy(f1, p1, label='Noisy')
+plt.semilogy(f2, p2, label='Filtered')
+plt.xlim(0, 100)
+plt.xlabel('Frequency (Hz)')
+plt.ylabel('Power')
+plt.legend()
+plt.title('Noisy vs. Filtered')
+plt.show()

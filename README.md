@@ -23,7 +23,7 @@ Recorded ECG → UART → FPGA (filters → beat detection) → heart rate on la
 
 ## Status
 
-Plotted beat labels and analyzed noise. Filtering not started.
+Python filter chain (high-pass, notch and FIR low-pass) tested on MIT-BIH record 100 with added noise. Beat detection and hardware not started.
 
 ## Project structure
 
