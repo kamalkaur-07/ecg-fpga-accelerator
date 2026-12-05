@@ -23,7 +23,7 @@ Recorded ECG → UART → FPGA (filters → beat detection) → heart rate on la
 
 ## Status
 
-Loading and plotting MIT-BIH record 100 with beat labels. Filtering not started
+Plotted beat labels and analyzed noise. Filtering not started.
 
 ## Project structure
 
