@@ -23,7 +23,7 @@ Recorded ECG → UART → FPGA (filters → beat detection) → heart rate on la
 
 ## Status
 
-Python filter chain (high-pass, notch and FIR low-pass) tested on MIT-BIH record 100 with added noise. Beat detection and hardware not started.
+Python reference model complete: noise analysis, floating-point filtering, and a bit-exact fixed-point 61-tap FIR (Q15, 27-bit accumulator, round and saturate). The fixed-point model matches floating point to within 0.5 ADC steps. SystemVerilog implementation has not started.
 
 ## Project structure
 
