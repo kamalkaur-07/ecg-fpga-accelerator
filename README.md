@@ -23,7 +23,7 @@ Recorded ECG → UART → FPGA (filters → beat detection) → heart rate on la
 
 ## Status
 
-Python reference model complete: noise analysis, floating-point filtering, and a bit-exact fixed-point 61-tap FIR (Q15, 27-bit accumulator, round and saturate). The fixed-point model matches floating point to within 0.5 ADC steps. SystemVerilog implementation has not started.
+The multiply-accumulate block is written in SystemVerilog (rtl/mac.sv) and matches the Python model on the four test vectors in simulation. The full filter is next.
 
 ## Project structure
 
