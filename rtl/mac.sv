@@ -1,5 +1,5 @@
 module mac #(
-    parameter int ACC_W = ____
+    parameter int ACC_W = 32
 ) (
     input  logic        clk,
     input  logic        rst,
